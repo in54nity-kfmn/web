@@ -1,0 +1,14 @@
+// Cloudflare Workers config for kfmn.cz (static site, no server code).
+// Deployed by Workers Builds on every push to main.
+// Security headers are set by a Cloudflare zone rule, not by this repo.
+{
+  "name": "kfmn-web",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./"
+  },
+  // Temporary: lets the first build be checked at kfmn-web.in54nity-kfmn.workers.dev
+  // before kfmn.cz is switched over. Turned off at cutover.
+  "workers_dev": true,
+  "preview_urls": false
+}
