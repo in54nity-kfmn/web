@@ -5,7 +5,9 @@
   "name": "kfmn-web",
   "compatibility_date": "2026-12-01",
   "assets": {
-    "directory": "./"
+    "directory": "./",
+    // Missing paths get 404.html with status 404.
+    "not_found_handling": "404-page"
   },
   // Served only on kfmn.cz. www.kfmn.cz is redirected to kfmn.cz by a zone rule.
   "routes": [
