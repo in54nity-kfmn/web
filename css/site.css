@@ -7,7 +7,7 @@
 @font-face { font-family: "metropolis-regular"; src: url("/fonts/metropolis/metropolis-regular-webfont.woff2") format("woff2"); font-weight: normal; font-style: normal; font-display: swap; }
 
 
-html { font-family: sans-serif; line-height: 1.15; text-size-adjust: 100%; }
+html { font-family: sans-serif; line-height: 1.15; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
 body { margin: 0px; }
 h1 { font-size: 2em; margin: 0.67em 0px; }
 figcaption, figure, main { display: block; }
@@ -17,7 +17,7 @@ img { border-style: none; }
 canvas { display: inline-block; }
 html { font-size: 62.5%; box-sizing: border-box; }
 *, ::before, ::after { box-sizing: inherit; }
-body { font-weight: normal; line-height: 1; overflow-wrap: break-word; text-rendering: optimizelegibility; text-size-adjust: none; }
+body { font-weight: normal; line-height: 1; overflow-wrap: break-word; text-rendering: optimizelegibility; -webkit-text-size-adjust: none; text-size-adjust: none; -moz-osx-font-smoothing: grayscale; }
 body, input, button { -webkit-font-smoothing: antialiased; }
 img, video { max-width: 100%; height: auto; }
 div, dl, dt, dd, ul, ol, li, h1, h2, .eyebrow, h4, h5, h6, pre, form, p, blockquote, th, td { margin: 0px; padding: 0px; }
@@ -157,7 +157,7 @@ input, textarea, select, pre, blockquote, figure, table, p, ul, ol, dl, form, .v
   .home-content .eyebrow::before { display: none; }
   .home-content h1 { font-size: 3.3rem; }
   .home-content__main { max-width: 420px; }
-  .home-copyright > span { display: block; }
+  .home-copyright > span, #copyright-year { display: block; }
   .home-copyright > span::after { display: none; }
 }
 
