@@ -52,7 +52,7 @@
     if (next === "auto") root.removeAttribute("data-theme");
     else root.setAttribute("data-theme", next);
     updateSwitch();
-    startParticles(effectiveTheme());
+    recolourParticles(effectiveTheme());
   }
 
   function setupSwitch() {
@@ -70,28 +70,50 @@
     });
     updateSwitch();
     if (lightQuery) {
-      var onChange = function () { if (mode === "auto") startParticles(effectiveTheme()); };
+      var onChange = function () { if (mode === "auto") recolourParticles(effectiveTheme()); };
       if (lightQuery.addEventListener) lightQuery.addEventListener("change", onChange);
       else if (lightQuery.addListener) lightQuery.addListener(onChange);
     }
   }
 
+  function rgb(hex) {
+    return { r: parseInt(hex.slice(1, 3), 16), g: parseInt(hex.slice(3, 5), 16), b: parseInt(hex.slice(5, 7), 16) };
+  }
+  function palette(c) {
+    var n = c.neutral;
+    return [n, n, n, n, n, n, n, c.accent];
+  }
+
+  // Theme change: recolour the running network in place. (Restarting it would
+  // leave particles.js's window resize listener behind each time.) Each node
+  // keeps its role: accent nodes stay accent, the rest neutral.
+  function recolourParticles(theme) {
+    var inst = window.pJSDom && window.pJSDom[0];
+    if (!inst) return;
+    var pJS = inst.pJS;
+    var c = COLOURS[theme];
+    pJS.particles.color.value = palette(c); // nodes added later by a click
+    pJS.particles.line_linked.color = c.neutral;
+    pJS.particles.line_linked.color_rgb_line = rgb(c.neutral);
+    pJS.particles.array.forEach(function (p) {
+      p.color.value = p.kfmnAccent ? c.accent : c.neutral;
+      p.color.rgb = rgb(p.color.value);
+    });
+    if (still) pJS.fn.particlesDraw(); // no animation loop to pick it up
+  }
+
   // Polygon background (particles.js): about 1 in 8 nodes accent green, lines
-  // neutral. Restarted with the theme's colours when the theme changes.
+  // neutral. Started once; theme changes recolour it (above).
   // Reduced motion: the same network, drawn once and kept still.
   function startParticles(theme) {
     if (typeof window.particlesJS !== "function") return;
-    if (window.pJSDom && window.pJSDom.length) {
-      window.pJSDom.forEach(function (p) { p.pJS.fn.vendors.destroypJS(); });
-    }
-    window.pJSDom = []; // destroypJS sets it to null
     var c = COLOURS[theme];
     var n = c.neutral;
 
     window.particlesJS("particles-js", {
       particles: {
         number: { value: 159, density: { enable: true, value_area: 801.7060304327614 } },
-        color: { value: [n, n, n, n, n, n, n, c.accent] },
+        color: { value: palette(c) },
         shape: { type: "circle", stroke: { width: 0, color: "#000000" } },
         opacity: { value: 0.5, random: false, anim: { enable: false } },
         size: { value: 3, random: true, anim: { enable: false } },
@@ -115,6 +137,12 @@
         }
       },
       retina_detect: true
+    });
+    // Remember each node's role for recolouring.
+    var inst = window.pJSDom && window.pJSDom[0];
+    if (inst) inst.pJS.particles.array.forEach(function (p) {
+      var x = p.color.rgb;
+      p.kfmnAccent = x && x.r === rgb(c.accent).r && x.g === rgb(c.accent).g && x.b === rgb(c.accent).b;
     });
   }
 
