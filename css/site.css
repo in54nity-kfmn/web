@@ -121,7 +121,8 @@ input, textarea, select, pre, blockquote, figure, table, p, ul, ol, dl, form, .v
 /* Logo dot bounce: the letters are clipped just before the last dot; a second copy shows only the dot and bounces (js/site.js adds .is-bouncing). Dot: x 205-214 of 250, clip at 81.2%. */
 .home-logo a { position: relative; }
 .home-logo a > img { clip-path: inset(0 18.8% 0 0); }
-.logo-dot { position: absolute; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; transform-origin: 83.8% 87%; }
+/* Height = the image (25px; 24px at <=400px), not the taller link box, so 87% is the dot's bottom edge and it squashes on its line. */
+.logo-dot { position: absolute; left: 0; top: 0; width: 100%; height: 25px; pointer-events: none; transform-origin: 83.8% 87%; }
 .logo-dot img { clip-path: inset(0 0 0 81.2%); }
 .logo-dot.is-bouncing { animation: kfmn-dot-bounce 0.9s both; }
 @keyframes kfmn-dot-bounce {
@@ -218,6 +219,7 @@ input, textarea, select, pre, blockquote, figure, table, p, ul, ol, dl, form, .v
   .home-logo { left: 30px; }
   .home-tools { right: 30px; }
   .home-logo img { width: 95px; height: 24px; }
+  .logo-dot { height: 24px; }
   .home-content h1 { font-size: 3rem; }
   .home-content__text { padding-right: 0px; }
   .home-content__text p:not(.eyebrow) { font-size: 1.6rem; }
