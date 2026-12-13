@@ -146,7 +146,24 @@
     });
   }
 
+  // Logo: the green dot bounces once, Dock-style, on pointer hover (not touch) or keyboard focus.
+  // Runs to the end even if the pointer leaves; not restarted mid-bounce. Off with reduce motion.
+  function setupDotBounce() {
+    var link = document.querySelector(".home-logo a");
+    var dot = link && link.querySelector(".logo-dot");
+    if (!dot || still) return;
+    function bounce() { dot.classList.add("is-bouncing"); }
+    dot.addEventListener("animationend", function () { dot.classList.remove("is-bouncing"); });
+    link.addEventListener("pointerenter", function (e) { if (e.pointerType !== "touch") bounce(); });
+    link.addEventListener("focus", function () {
+      var keyboard = true;
+      try { keyboard = link.matches(":focus-visible"); } catch (err) {}
+      if (keyboard) bounce();
+    });
+  }
+
   setYear();
   setupSwitch();
+  setupDotBounce();
   startParticles(effectiveTheme());
 })();
