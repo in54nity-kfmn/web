@@ -1,65 +1,35 @@
 <!DOCTYPE html>
-<html class="no-js" lang="en">
-
+<html lang="en">
 <head>
 
-    <!--- basic page needs
-    ================================================== -->
     <meta charset="utf-8">
-    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; object-src 'none'">
-    <meta http-equiv="Strict-Transport-Security" content="max-age=31536000; includeSubDomains">
-    <meta http-equiv="X-Frame-Options" content="SAMEORIGIN">
-    <meta http-equiv="X-Content-Type-Options" content="nosniff">
-    <meta http-equiv="Referrer-Policy" content="same-origin">
-    <meta http-equiv="Permissions-Policy" content="geolocation=(), microphone=()">
     <title>.kfmn.</title>
     <meta name="description" content="kfmn - Coming Soon. We're working on something big. Check back soon for updates.">
     <meta name="author" content="kfmn.cz">
-
-    <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="website">
-    <meta property="og:url" content="https://www.kfmn.cz/">
-    <meta property="og:title" content=".kfmn. - Coming Soon">
-    <meta property="og:description" content="We're currently working on something big. Check back soon!">
-    <meta property="og:image" content="https://www.kfmn.cz/images/logo.png">
-
-    <!-- Twitter -->
-    <meta property="twitter:card" content="summary_large_image">
-    <meta property="twitter:url" content="https://www.kfmn.cz/">
-    <meta property="twitter:title" content=".kfmn. - Coming Soon">
-    <meta property="twitter:description" content="We're currently working on something big. Check back soon!">
-    <meta property="twitter:image" content="https://www.kfmn.cz/images/logo.png">
-
-    <!-- mobile specific metas
-    ================================================== -->
     <meta name="viewport" content="width=device-width, initial-scale=1">
 
-    <!-- CSS
-    ================================================== -->
-    <link rel="stylesheet" href="css/base.css">
-    <link rel="stylesheet" href="css/vendor.css">
-    <link rel="stylesheet" href="css/main.css">
+    <!-- Social previews -->
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://kfmn.cz/">
+    <meta property="og:title" content=".kfmn. - Coming Soon">
+    <meta property="og:description" content="We're currently working on something big. Check back soon!">
+    <meta property="og:image" content="https://kfmn.cz/images/logo.png">
+    <meta name="twitter:card" content="summary">
+    <meta name="twitter:url" content="https://kfmn.cz/">
+    <meta name="twitter:title" content=".kfmn. - Coming Soon">
+    <meta name="twitter:description" content="We're currently working on something big. Check back soon!">
+    <meta name="twitter:image" content="https://kfmn.cz/images/logo.png">
 
-    <!-- script
-    ================================================== -->
-    <script src="js/modernizr.js"></script>
-    <script src="js/pace.min.js"></script>
+    <link rel="stylesheet" href="/css/site.css">
+    <link rel="icon" href="/favicon.ico">
 
-    <!-- favicons
-    ================================================== -->
-    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
-    <link rel="icon" href="favicon.ico" type="image/x-icon">
-    <!-- Modern favicon formats (create these files for better browser support) -->
-    <!-- <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png"> -->
-    <!-- <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png"> -->
-    <!-- <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png"> -->
+    <script src="/js/particles.min.js" defer></script>
+    <script src="/js/site.js" defer></script>
 
 </head>
 
 <body>
 
-    <!-- home
-    ================================================== -->
     <main class="s-home s-home--particles">
 
         <div id="particles-js" class="home-particles"></div>
@@ -69,15 +39,15 @@
         <div class="home-content">
 
             <div class="home-logo">
-                <a href="index.html">
-                    <img src="images/logo.png" alt="Homepage">
+                <a href="/">
+                    <img src="/images/logo.png" alt="kfmn.cz">
                 </a>
             </div>
 
             <div class="row home-content__main">
 
                 <div class="col-eight home-content__text pull-left">
-                    <h3>Welcome</h3>
+                    <p class="eyebrow">Welcome</p>
 
                     <h1>
                         We're cooking up <br>
@@ -90,37 +60,17 @@
                 </div> <!-- end home-content__text -->
 
                 <div class="row home-copyright">
-                    <span>Copyright kfmn.cz <span id="copyright-year">2024</span></span>
-                    <span>Design by <a href="https://www.kfmn.cz/">TK</a></span>
+                    <span>Copyright kfmn.cz <span id="copyright-year">2026</span></span>
+                    <span>Design by <span class="credit">TK</span></span>
                 </div> <!-- end home-copyright -->
 
                 <div class="home-content__line"></div>
 
-            </div> <!-- end home-content -->
+            </div> <!-- end home-content__main -->
 
-    </main> <!-- end s-home -->
+        </div> <!-- end home-content -->
 
-
-    <!-- preloader
-    ================================================== -->
-    <div id="preloader">
-        <div id="loader">
-            <div class="line-scale-pulse-out">
-                <div></div>
-                <div></div>
-                <div></div>
-                <div></div>
-                <div></div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Java Script
-    ================================================== -->
-    <script src="js/jquery-3.7.1.min.js"></script>
-    <script src="js/plugins.js"></script>
-    <script src="js/polygons.js"></script>
-    <script src="js/main.js"></script>
+    </main>
 
 </body>
 
