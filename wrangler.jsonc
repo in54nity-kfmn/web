@@ -7,8 +7,10 @@
   "assets": {
     "directory": "./"
   },
-  // Temporary: lets the first build be checked at kfmn-web.in54nity-kfmn.workers.dev
-  // before kfmn.cz is switched over. Turned off at cutover.
-  "workers_dev": true,
+  // Served only on kfmn.cz. www.kfmn.cz is redirected to kfmn.cz by a zone rule.
+  "routes": [
+    { "pattern": "kfmn.cz/*", "zone_name": "kfmn.cz" }
+  ],
+  "workers_dev": false,
   "preview_urls": false
 }
