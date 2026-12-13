@@ -118,6 +118,8 @@ input, textarea, select, pre, blockquote, figure, table, p, ul, ol, dl, form, .v
 .home-logo img { width: 100px; height: 25px; }
 .home-logo .logo-dark { display: var(--logo-dark); }
 .home-logo .logo-light { display: var(--logo-light); }
+/* Top-right tools: theme switch, then language link (base rule sits before the media queries so their offsets apply) */
+.home-tools { z-index: 502; position: absolute; right: 60px; top: 30px; display: flex; align-items: center; gap: 1.6rem; }
 .home-content { display: table-cell; width: 100%; height: 100%; vertical-align: middle; padding-bottom: 6rem; position: relative; }
 .home-content .eyebrow { font-family: metropolis-medium, sans-serif; font-size: 1.4rem; line-height: 1.286; text-transform: uppercase; letter-spacing: 0.3rem; color: var(--head); margin-top: 0px; margin-bottom: 3rem; padding-left: 55px; position: relative; }
 .home-content .eyebrow::before { content: ""; display: block; background-color: var(--accent); width: 40px; height: 1px; position: absolute; left: 0px; top: 50%; }
@@ -214,8 +216,6 @@ input, textarea, select, pre, blockquote, figure, table, p, ul, ol, dl, form, .v
   .home-copyright { position: static; width: auto; clear: both; margin-top: 6rem; text-align: left; }
 }
 
-/* Top-left tools: theme switch (needs JavaScript) and the language link. */
-.home-tools { z-index: 502; position: absolute; right: 60px; top: 30px; display: flex; align-items: center; gap: 1.6rem; }
 .theme-switch { display: none; gap: 0.2rem; }
 .js .theme-switch { display: inline-flex; }
 .theme-switch button { display: inline-flex; align-items: center; justify-content: center; width: 3.2rem; height: 3.2rem; padding: 0; border: 0; border-radius: 50%; background: transparent; color: var(--text); cursor: pointer; transition: color 0.3s ease-in-out; }
