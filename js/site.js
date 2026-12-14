@@ -280,7 +280,86 @@
     });
     p.particles.line_linked.color_rgb_line = party.level > 0 ? mixRgb(neu, acc, party.level) : neu;
   }
-  function updateParty() {}
+  // Easter egg level: eases to 1 while active and back to 0 after (animated network only;
+  // with reduced motion triggerParty switches it directly).
+  var PARTY_MS = 4000, FADE_MS = 400, lastFrame = 0;
+  function updateParty() {
+    if (still) return;
+    var now = Date.now();
+    var dt = lastFrame ? Math.min(now - lastFrame, 100) : 16;
+    lastFrame = now;
+    var target = now < party.until ? 1 : 0;
+    if (party.level < target) party.level = Math.min(1, party.level + dt / FADE_MS);
+    else if (party.level > target) party.level = Math.max(0, party.level - dt / FADE_MS);
+  }
+
+  function redraw() {
+    var p = pjs();
+    if (p) p.fn.particlesDraw();
+  }
+
+  // Easter egg: typing "kfmn", or 5 quick clicks/taps on the headline's full stop, turns
+  // the whole network (nodes and lines) accent green for 4 s. Re-triggering extends it.
+  function triggerParty() {
+    party.until = Date.now() + PARTY_MS;
+    if (!still) return; // tintFrame eases it in and out
+    party.level = 1;
+    redraw();
+    clearTimeout(party.timer);
+    party.timer = setTimeout(function () { party.level = 0; party.until = 0; redraw(); }, PARTY_MS);
+  }
+  function setupEgg() {
+    var typed = "", lastKey = 0;
+    document.addEventListener("keydown", function (e) {
+      if (e.ctrlKey || e.metaKey || e.altKey || e.repeat) return;
+      var t = e.target;
+      if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+      var now = Date.now();
+      if (now - lastKey > 1500) typed = "";
+      lastKey = now;
+      if (!e.key || e.key.length !== 1) return;
+      typed = (typed + e.key.toLowerCase()).slice(-4);
+      if (typed === "kfmn") { typed = ""; triggerParty(); }
+    });
+    var dot = document.querySelector("h1 .dot");
+    if (!dot) return;
+    var taps = [];
+    dot.addEventListener("click", function () {
+      var now = Date.now();
+      taps = taps.filter(function (t) { return now - t < 2000; });
+      taps.push(now);
+      if (taps.length >= 5) { taps = []; triggerParty(); }
+    });
+  }
+
+  // Click (or tap) on an empty spot adds 4 nodes there; at most MAX_ADDED added nodes,
+  // the oldest go first. Not on links, controls, the logo or the full stop.
+  var MAX_ADDED = 40;
+  function setupPush() {
+    window.addEventListener("click", function (e) {
+      if (e.button !== 0) return;
+      var t = e.target;
+      if (t && t.closest && t.closest("a, button, input, label, [role=radio], .home-tools, .home-logo, h1 .dot")) return;
+      var sel = window.getSelection && window.getSelection();
+      if (sel && String(sel).length) return;
+      var p = pjs();
+      if (!p) return;
+      var box = p.canvas.el.getBoundingClientRect();
+      var r = p.tmp.retina ? p.canvas.pxratio : 1;
+      var list = p.particles.array;
+      var before = list.length;
+      p.fn.modes.pushParticles(4, { pos_x: (e.clientX - box.left) * r, pos_y: (e.clientY - box.top) * r });
+      var acc = rgb(COLOURS[effectiveTheme()].accent);
+      list.slice(before).forEach(function (n) {
+        var x = n.color.rgb;
+        n.kfmnAdded = true;
+        n.kfmnAccent = !!x && x.r === acc.r && x.g === acc.g && x.b === acc.b;
+      });
+      var added = list.filter(function (n) { return n.kfmnAdded; });
+      while (added.length > MAX_ADDED) list.splice(list.indexOf(added.shift()), 1);
+      if (still) redraw();
+    });
+  }
 
   // particles.js looks particlesDraw up on its fn object every frame, so wrapping it
   // here runs tintFrame before each draw (also the single draws of reduced motion).
@@ -316,4 +395,6 @@
   hookDraw();
   setupGlow();
   setupPointer();
+  setupPush();
+  setupEgg();
 })();
