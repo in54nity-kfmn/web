@@ -259,8 +259,8 @@ input, textarea, select, pre, blockquote, figure, table, p, ul, ol, dl, form, .v
 
 /* Cursor light: a soft accent glow under the pointer (created by site.js for mouse/pen),
    below the text and the grain. */
-.cursor-glow { position: fixed; left: -300px; top: -300px; width: 600px; height: 600px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, var(--glow) 0%, transparent 70%); opacity: 0; transition: opacity 0.3s; will-change: transform; }
-.cursor-glow.is-on { opacity: 1; }
+.cursor-glow { position: fixed; left: -300px; top: -300px; width: 600px; height: 600px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, var(--glow) 0%, transparent 70%); opacity: 0; transition: opacity 0.3s; }
+.cursor-glow.is-on { opacity: 1; will-change: transform; }
 
 /* Film grain over the background: a static tile, above the network and cursor glow,
    below the text (.home-content sits on its own layer). */

@@ -194,19 +194,24 @@
   var glow = null, glowX = 0, glowY = 0, glowRaf = 0;
 
   function setupPointer() {
+    // Network coordinates are relative to its canvas, which scrolls with the page in the
+    // narrow layout: re-fed on scroll too, so the tint stays under a still pointer.
+    function feed() {
+      var p = pjs();
+      if (!p || still || !pointer.inside) return;
+      var box = p.canvas.el.getBoundingClientRect();
+      var r = p.tmp.retina ? p.canvas.pxratio : 1;
+      p.interactivity.mouse.pos_x = (pointer.x - box.left) * r;
+      p.interactivity.mouse.pos_y = (pointer.y - box.top) * r;
+      p.interactivity.status = "mousemove";
+    }
     window.addEventListener("pointermove", function (e) {
       if (e.pointerType === "touch") return;
       pointer.x = e.clientX; pointer.y = e.clientY; pointer.inside = true;
-      var p = pjs();
-      if (p && !still) {
-        var box = p.canvas.el.getBoundingClientRect();
-        var r = p.tmp.retina ? p.canvas.pxratio : 1;
-        p.interactivity.mouse.pos_x = (e.clientX - box.left) * r;
-        p.interactivity.mouse.pos_y = (e.clientY - box.top) * r;
-        p.interactivity.status = "mousemove";
-      }
+      feed();
       moveGlow();
     }, { passive: true });
+    window.addEventListener("scroll", feed, { passive: true });
     document.addEventListener("mouseout", function (e) {
       if (e.relatedTarget) return; // still inside the page
       pointer.inside = false;
