@@ -158,12 +158,13 @@
       interactivity: {
         detect_on: "canvas",
         events: {
-          onhover: { enable: !still, mode: "repulse" },
-          onclick: { enable: !still, mode: "push" },
+          // The page feeds the pointer in (setupPointer): text layers cover the canvas.
+          onhover: { enable: !still, mode: "grab" },
+          onclick: { enable: false, mode: "push" },
           resize: true
         },
         modes: {
-          repulse: { distance: 200, duration: 0.4 },
+          grab: { distance: 150, line_linked: { opacity: 0.5 } },
           push: { particles_nb: 4 }
         }
       },
@@ -175,6 +176,120 @@
       var x = p.color.rgb;
       p.kfmnAccent = x && x.r === rgb(c.accent).r && x.g === rgb(c.accent).g && x.b === rgb(c.accent).b;
     });
+  }
+
+  function pjs() {
+    var inst = window.pJSDom && window.pJSDom[0];
+    return inst ? inst.pJS : null;
+  }
+
+  // Cursor light. A mouse or pen pointer (never touch) is fed into particles.js, which
+  // can't see it itself because the text layers cover its canvas: "grab" lines join the
+  // pointer to nearby nodes, and nodes within TINT_RADIUS blend to the accent green.
+  // A soft green glow (.cursor-glow) follows the pointer. Reduced motion: glow only,
+  // placed directly; the still network isn't touched.
+  var TINT_RADIUS = 150;
+  var pointer = { x: 0, y: 0, inside: false };
+  var party = { level: 0, until: 0 }; // easter egg: 0..1, whole network accent
+  var glow = null, glowX = 0, glowY = 0, glowRaf = 0;
+
+  function setupPointer() {
+    window.addEventListener("pointermove", function (e) {
+      if (e.pointerType === "touch") return;
+      pointer.x = e.clientX; pointer.y = e.clientY; pointer.inside = true;
+      var p = pjs();
+      if (p && !still) {
+        var box = p.canvas.el.getBoundingClientRect();
+        var r = p.tmp.retina ? p.canvas.pxratio : 1;
+        p.interactivity.mouse.pos_x = (e.clientX - box.left) * r;
+        p.interactivity.mouse.pos_y = (e.clientY - box.top) * r;
+        p.interactivity.status = "mousemove";
+      }
+      moveGlow();
+    }, { passive: true });
+    document.addEventListener("mouseout", function (e) {
+      if (e.relatedTarget) return; // still inside the page
+      pointer.inside = false;
+      var p = pjs();
+      if (p && !still) {
+        p.interactivity.mouse.pos_x = null;
+        p.interactivity.mouse.pos_y = null;
+        p.interactivity.status = "mouseleave";
+      }
+      if (glow) glow.classList.remove("is-on");
+    });
+  }
+
+  function setupGlow() {
+    if (!window.matchMedia || !window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+    var home = document.querySelector(".s-home");
+    if (!home) return;
+    glow = document.createElement("div");
+    glow.className = "cursor-glow";
+    glow.setAttribute("aria-hidden", "true");
+    home.appendChild(glow);
+  }
+  function placeGlow(x, y) { glow.style.transform = "translate(" + x + "px, " + y + "px)"; }
+  function moveGlow() {
+    if (!glow) return;
+    if (still || !glow.classList.contains("is-on")) {
+      glowX = pointer.x; glowY = pointer.y;
+      placeGlow(glowX, glowY);
+      glow.classList.add("is-on");
+      return;
+    }
+    if (!glowRaf) glowRaf = window.requestAnimationFrame(stepGlow);
+  }
+  // Ease towards the pointer; stop once caught up, so a still pointer costs no frames.
+  function stepGlow() {
+    glowRaf = 0;
+    glowX += (pointer.x - glowX) * 0.18;
+    glowY += (pointer.y - glowY) * 0.18;
+    if (Math.abs(pointer.x - glowX) < 0.5 && Math.abs(pointer.y - glowY) < 0.5) {
+      glowX = pointer.x; glowY = pointer.y;
+      placeGlow(glowX, glowY);
+      return;
+    }
+    placeGlow(glowX, glowY);
+    glowRaf = window.requestAnimationFrame(stepGlow);
+  }
+
+  function mixRgb(a, b, f) {
+    return { r: Math.round(a.r + (b.r - a.r) * f), g: Math.round(a.g + (b.g - a.g) * f), b: Math.round(a.b + (b.b - a.b) * f) };
+  }
+  function smooth(t) { t = t < 0 ? 0 : t > 1 ? 1 : t; return t * t * (3 - 2 * t); }
+
+  // Runs before every network draw: each node's colour from its role, the pointer and
+  // the easter egg. (recolourParticles sets roles; this keeps the frame consistent.)
+  function tintFrame(p) {
+    updateParty();
+    var c = COLOURS[effectiveTheme()];
+    var acc = rgb(c.accent), neu = rgb(c.neutral);
+    var m = p.interactivity.mouse;
+    var live = !still && pointer.inside && p.interactivity.status === "mousemove" && m.pos_x !== null;
+    var reach = TINT_RADIUS * (p.tmp.retina ? p.canvas.pxratio : 1);
+    p.particles.array.forEach(function (n) {
+      var base = n.kfmnAccent ? acc : neu;
+      var f = party.level;
+      if (live) {
+        var dx = n.x - m.pos_x, dy = n.y - m.pos_y;
+        var d = Math.sqrt(dx * dx + dy * dy);
+        if (d < reach) f = Math.max(f, smooth(1 - d / reach));
+      }
+      n.color.rgb = f > 0 ? mixRgb(base, acc, f) : base;
+    });
+    p.particles.line_linked.color_rgb_line = party.level > 0 ? mixRgb(neu, acc, party.level) : neu;
+  }
+  function updateParty() {}
+
+  // particles.js looks particlesDraw up on its fn object every frame, so wrapping it
+  // here runs tintFrame before each draw (also the single draws of reduced motion).
+  function hookDraw() {
+    var p = pjs();
+    if (!p || p.fn.kfmnHooked) return;
+    var draw = p.fn.particlesDraw;
+    p.fn.particlesDraw = function () { tintFrame(p); draw(); };
+    p.fn.kfmnHooked = true;
   }
 
   // Logo: the green dot bounces once, Dock-style, on pointer hover (not touch) or keyboard focus.
@@ -198,4 +313,7 @@
   setupSwitch();
   setupDotBounce();
   startParticles(effectiveTheme());
+  hookDraw();
+  setupGlow();
+  setupPointer();
 })();

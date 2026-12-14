@@ -27,7 +27,7 @@
   --bg: #f5f5f3; --grad-in: #fbfbf9; --grad-out: #e9e9e5; --veil: #f5f5f3; --side: #f5f5f3;
   --head: #111111; --text: #5e5e5e; --credit: #333333; --sep: rgba(0, 0, 0, 0.15);
   --accent: #00985a; --link: #007a48; --logo-dark: none; --logo-light: inline;
-  --grain: 0.035; --dot-min: 1; --dot-glow: 0 0 8px rgba(0, 152, 90, 0.45); --glow: rgba(0, 152, 90, 0.10);
+  --grain: 0.035; --dot-min: 1; --dot-glow: 0 0 8px rgba(0, 152, 90, 0.45); --glow: rgba(225, 255, 238, 0.85);
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
@@ -35,7 +35,7 @@
     --bg: #f5f5f3; --grad-in: #fbfbf9; --grad-out: #e9e9e5; --veil: #f5f5f3; --side: #f5f5f3;
     --head: #111111; --text: #5e5e5e; --credit: #333333; --sep: rgba(0, 0, 0, 0.15);
     --accent: #00985a; --link: #007a48; --logo-dark: none; --logo-light: inline;
-    --grain: 0.035; --dot-min: 1; --dot-glow: 0 0 8px rgba(0, 152, 90, 0.45); --glow: rgba(0, 152, 90, 0.10);
+    --grain: 0.035; --dot-min: 1; --dot-glow: 0 0 8px rgba(0, 152, 90, 0.45); --glow: rgba(225, 255, 238, 0.85);
   }
 }
 
@@ -257,6 +257,11 @@ input, textarea, select, pre, blockquote, figure, table, p, ul, ol, dl, form, .v
 @keyframes kfmn-pulse { 0%, 100% { opacity: 1; text-shadow: none; } 50% { opacity: var(--dot-min); text-shadow: var(--dot-glow); } }
 .home-content h1 .dot { animation: kfmn-pulse 2.4s ease-in-out infinite; }
 
+/* Cursor light: a soft accent glow under the pointer (created by site.js for mouse/pen),
+   below the text and the grain. */
+.cursor-glow { position: fixed; left: -300px; top: -300px; width: 600px; height: 600px; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, var(--glow) 0%, transparent 70%); opacity: 0; transition: opacity 0.3s; will-change: transform; }
+.cursor-glow.is-on { opacity: 1; }
+
 /* Film grain over the background: a static tile, above the network and cursor glow,
    below the text (.home-content sits on its own layer). */
 .home-content { z-index: 1; }
@@ -270,4 +275,5 @@ input, textarea, select, pre, blockquote, figure, table, p, ul, ol, dl, form, .v
 .home-content__text, .home-copyright { animation: kfmn-fade 0.6s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
   .home-content__text, .home-copyright, .home-content h1 .dot { animation: none; }
+  .cursor-glow { transition: none; }
 }
