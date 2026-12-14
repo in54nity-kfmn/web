@@ -1,4 +1,4 @@
-/* kfmn.cz site script: copyright year, theme switch and the polygon background.
+/* kfmn.cz site script: copyright year, Prague clock, theme switch and the polygon background.
    Needs js/particles.min.js loaded first and js/theme.js in <head>. */
 (function () {
   "use strict";
@@ -16,6 +16,37 @@
   function setYear() {
     var el = document.getElementById("copyright-year");
     if (el) el.textContent = String(new Date().getFullYear());
+  }
+
+  // Prague clock at the end of the copyright line: "Praha 14:32" / "Prague 14:32",
+  // always Europe/Prague time, updated on the minute (and when the tab comes back).
+  // Added by script, so without JavaScript the line is unchanged.
+  function setupClock() {
+    var line = document.querySelector(".home-copyright");
+    if (!line || !window.Intl) return;
+    var fmt;
+    try {
+      fmt = new Intl.DateTimeFormat("cs-CZ", { timeZone: "Europe/Prague", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+    } catch (err) { return; }
+    var label = /^cs/i.test(root.lang || "") ? "Praha" : "Prague";
+    var span = document.createElement("span");
+    span.className = "home-clock";
+    var time = document.createElement("time");
+    span.appendChild(document.createTextNode(label + " "));
+    span.appendChild(time);
+    line.appendChild(span);
+    var timer = null;
+    function tick() {
+      var now = new Date();
+      var text = fmt.format(now);
+      time.textContent = text;
+      time.setAttribute("datetime", text);
+      clearTimeout(timer);
+      timer = setTimeout(tick, 60000 - (now.getTime() % 60000) + 50);
+    }
+    document.addEventListener("visibilitychange", function () { if (!document.hidden) tick(); });
+    window.addEventListener("pageshow", tick);
+    tick();
   }
 
   // Theme mode: "dark", "light" or "auto". Stored only for dark/light;
@@ -163,6 +194,7 @@
   }
 
   setYear();
+  setupClock();
   setupSwitch();
   setupDotBounce();
   startParticles(effectiveTheme());
