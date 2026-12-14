@@ -20,12 +20,14 @@
   --bg: #111111; --grad-in: rgb(20, 20, 20); --grad-out: black; --veil: black; --side: black;
   --head: #ffffff; --text: rgba(255, 255, 255, 0.5); --credit: rgba(255, 255, 255, 0.7); --sep: rgba(255, 255, 255, 0.1);
   --accent: #00ec72; --link: #00ec72; --logo-dark: inline; --logo-light: none;
+  --grain: 0.05; --dot-min: 0.9; --dot-glow: 0 0 12px rgba(0, 236, 114, 0.8); --glow: rgba(0, 236, 114, 0.15);
 }
 :root[data-theme="light"] {
   color-scheme: light;
   --bg: #f5f5f3; --grad-in: #fbfbf9; --grad-out: #e9e9e5; --veil: #f5f5f3; --side: #f5f5f3;
   --head: #111111; --text: #5e5e5e; --credit: #333333; --sep: rgba(0, 0, 0, 0.15);
   --accent: #00985a; --link: #007a48; --logo-dark: none; --logo-light: inline;
+  --grain: 0.035; --dot-min: 1; --dot-glow: 0 0 8px rgba(0, 152, 90, 0.45); --glow: rgba(0, 152, 90, 0.10);
 }
 @media (prefers-color-scheme: light) {
   :root:not([data-theme="dark"]) {
@@ -33,6 +35,7 @@
     --bg: #f5f5f3; --grad-in: #fbfbf9; --grad-out: #e9e9e5; --veil: #f5f5f3; --side: #f5f5f3;
     --head: #111111; --text: #5e5e5e; --credit: #333333; --sep: rgba(0, 0, 0, 0.15);
     --accent: #00985a; --link: #007a48; --logo-dark: none; --logo-light: inline;
+    --grain: 0.035; --dot-min: 1; --dot-glow: 0 0 8px rgba(0, 152, 90, 0.45); --glow: rgba(0, 152, 90, 0.10);
   }
 }
 
@@ -249,6 +252,16 @@ input, textarea, select, pre, blockquote, figure, table, p, ul, ol, dl, form, .v
 /* The green full stop on the headline, echoing the logo. */
 .dot { color: var(--accent); }
 
+/* The full stop breathes like a status light: the glow pulses, the dot itself barely dims
+   (dark) or not at all (light), so it keeps 3:1 contrast. Off with reduced motion (below). */
+@keyframes kfmn-pulse { 0%, 100% { opacity: 1; text-shadow: none; } 50% { opacity: var(--dot-min); text-shadow: var(--dot-glow); } }
+.home-content h1 .dot { animation: kfmn-pulse 2.4s ease-in-out infinite; }
+
+/* Film grain over the background: a static tile, above the network and cursor glow,
+   below the text (.home-content sits on its own layer). */
+.home-content { z-index: 1; }
+.s-home::after { content: ""; position: fixed; top: 0; right: 0; bottom: 0; left: 0; pointer-events: none; background: url(/images/grain.png) repeat; opacity: var(--grain); }
+
 /* Contact line under the paragraph (after the media queries, so it wins). */
 .home-content__text p.contact { margin-top: 0; font-size: 1.6rem; }
 
@@ -256,5 +269,5 @@ input, textarea, select, pre, blockquote, figure, table, p, ul, ol, dl, form, .v
 @keyframes kfmn-fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
 .home-content__text, .home-copyright { animation: kfmn-fade 0.6s ease-out both; }
 @media (prefers-reduced-motion: reduce) {
-  .home-content__text, .home-copyright { animation: none; }
+  .home-content__text, .home-copyright, .home-content h1 .dot { animation: none; }
 }
