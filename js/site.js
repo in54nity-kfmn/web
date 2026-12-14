@@ -269,6 +269,12 @@
     var live = !still && pointer.inside && p.interactivity.status === "mousemove" && m.pos_x !== null;
     var reach = TINT_RADIUS * (p.tmp.retina ? p.canvas.pxratio : 1);
     p.particles.array.forEach(function (n) {
+      // Nodes the library adds later (resize top-up, reduced-motion rebuild, clicks) get
+      // their role from the colour they were born with, before it is first overwritten.
+      if (n.kfmnAccent === undefined) {
+        var x = n.color.rgb;
+        n.kfmnAccent = !!x && x.r === acc.r && x.g === acc.g && x.b === acc.b;
+      }
       var base = n.kfmnAccent ? acc : neu;
       var f = party.level;
       if (live) {
@@ -353,7 +359,8 @@
       list.slice(before).forEach(function (n) {
         var x = n.color.rgb;
         n.kfmnAdded = true;
-        n.kfmnAccent = !!x && x.r === acc.r && x.g === acc.g && x.b === acc.b;
+        // With reduced motion the push already drew (and tintFrame set the role).
+        if (n.kfmnAccent === undefined) n.kfmnAccent = !!x && x.r === acc.r && x.g === acc.g && x.b === acc.b;
       });
       var added = list.filter(function (n) { return n.kfmnAdded; });
       while (added.length > MAX_ADDED) list.splice(list.indexOf(added.shift()), 1);
@@ -368,6 +375,18 @@
     if (!p || p.fn.kfmnHooked) return;
     var draw = p.fn.particlesDraw;
     p.fn.particlesDraw = function () { tintFrame(p); draw(); };
+    // On resize the library tops the network up or trims it to its density target,
+    // counting every node. Added (clicked) nodes are left out of that count, so they
+    // never push the background network out (phones fire resize on scroll and rotation).
+    var densify = p.fn.vendors.densityAutoParticles;
+    p.fn.vendors.densityAutoParticles = function () {
+      var added = p.particles.array.filter(function (n) { return n.kfmnAdded; });
+      if (!added.length) { densify(); return; }
+      p.particles.array = p.particles.array.filter(function (n) { return !n.kfmnAdded; });
+      densify();
+      p.particles.array = p.particles.array.concat(added);
+      if (still) p.fn.particlesDraw();
+    };
     p.fn.kfmnHooked = true;
   }
 
