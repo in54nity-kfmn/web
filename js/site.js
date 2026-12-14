@@ -285,6 +285,14 @@
       n.color.rgb = f > 0 ? mixRgb(base, acc, f) : base;
     });
     p.particles.line_linked.color_rgb_line = party.level > 0 ? mixRgb(neu, acc, party.level) : neu;
+    showParty();
+  }
+  // The network layer is drawn at 35 % (stylesheet); the easter egg lifts it to 70 %
+  // with the green, then hands back to the stylesheet.
+  var layerEl = document.getElementById("particles-js");
+  function showParty() {
+    if (!layerEl) return;
+    layerEl.style.opacity = party.level > 0 ? String(Math.round((0.35 + 0.35 * party.level) * 1000) / 1000) : "";
   }
   // Easter egg level: eases to 1 while active and back to 0 after (animated network only;
   // with reduced motion triggerParty switches it directly).
@@ -305,7 +313,8 @@
   }
 
   // Easter egg: typing "kfmn", or 5 quick clicks/taps on the headline's full stop, turns
-  // the whole network (nodes and lines) accent green for 4 s. Re-triggering extends it.
+  // the whole network (nodes and lines) accent green and twice as strong for 4 s.
+  // Re-triggering extends it.
   function triggerParty() {
     party.until = Date.now() + PARTY_MS;
     if (!still) return; // tintFrame eases it in and out
